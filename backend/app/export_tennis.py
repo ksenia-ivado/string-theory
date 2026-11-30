@@ -1,7 +1,7 @@
 """Write the live tennis snapshot and recent seasons' history as static JSON.
 
 GitHub Pages can only serve static files, so the deploy workflow runs this on a
-schedule and publishes the output next to the frontend:
+push to main and publishes the output next to the frontend:
 
     data/tennis.json              what is on now
     data/history/index.json       {"seasons": [2026, 2025, ...]}

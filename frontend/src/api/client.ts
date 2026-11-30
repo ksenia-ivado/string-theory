@@ -90,7 +90,7 @@ export interface TennisSnapshot {
 /**
  * The whole singles snapshot; the page filters it locally. With a backend this
  * calls /api/tennis. On GitHub Pages it reads data/tennis.json, which the deploy
- * workflow regenerates from the same backend code on a schedule.
+ * workflow regenerates from the same backend code on each deploy.
  */
 export async function getTennis(signal?: AbortSignal): Promise<TennisSnapshot> {
   const url = apiEnabled ? `${BASE_URL}/api/tennis` : `${import.meta.env.BASE_URL}data/tennis.json`

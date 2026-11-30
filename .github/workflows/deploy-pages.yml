@@ -3,12 +3,11 @@ name: Deploy to GitHub Pages
 # GitHub Pages only serves static files, so the Python backend cannot run there.
 # Instead, this workflow runs the backend's tennis exporter and publishes its
 # output (data/tennis.json and data/history/*.json) next to the frontend.
-# The schedule keeps it fresh.
+# It runs only on a push to main (or by hand from the Actions tab), so the
+# tennis data is as fresh as the last deploy.
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -34,15 +33,13 @@ jobs:
         working-directory: backend
         run: uv sync --locked
       - name: Test backend
-        if: github.event_name != 'schedule'
         working-directory: backend
         run: uv run ruff check . && uv run pytest -q
       - name: Export tennis data (live snapshot and recent seasons)
         working-directory: backend
-        # On a push, an ESPN outage should not block shipping the guide; the page
-        # then says the data is unavailable. On the schedule, fail and keep the
-        # previous deploy (and its data) live instead.
-        continue-on-error: ${{ github.event_name != 'schedule' }}
+        # An ESPN outage should not block shipping the guide; the tennis page
+        # then says the data is unavailable.
+        continue-on-error: true
         run: uv run python -m app.export_tennis ../frontend/public/data
 
       - uses: actions/setup-node@v4
